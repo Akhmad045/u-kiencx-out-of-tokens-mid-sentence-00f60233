@@ -121,6 +121,20 @@ def self_test():
         print("SELF-TEST FAIL: pick does not name the failure "
               "(out of tokens, mid-sentence)")
         return 1
+    # Size-band honesty: every contender is ASCII-only, so each line's
+    # byte count equals its char count and the 62-140 band is exact, not
+    # an artefact of multi-byte punctuation (an em dash would add 2
+    # silent bytes per char).
+    non_ascii = [i + 1 for i, c in enumerate(CONTENDERS)
+                 if any(ord(ch) > 127 for ch in c)]
+    if non_ascii:
+        print(f"SELF-TEST FAIL: non-ASCII contender(s): {non_ascii}")
+        return 1
+    # No double spaces: every word earns its place, including the
+    # spacing between them.
+    if "  " in pick:
+        print("SELF-TEST FAIL: pick contains a double space")
+        return 1
     # Freshness guard: no contender may recycle the crowded angles --
     # a stock apology, a plain "I got cut off", "to be continued", or
     # "ran out of words".
